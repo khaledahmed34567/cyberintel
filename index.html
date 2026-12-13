@@ -788,7 +788,7 @@ document.getElementById("form-pin").addEventListener("submit", async (e) => {
     return;
   }
   document.getElementById("admin-pin-input").closest(".field").classList.remove("invalid");
-  sessionStorage.setItem("sarmad_admin_pin_ok","1");
+  try{ sessionStorage.setItem("sarmad_admin_pin_ok","1"); }catch(e){ /* التخزين ممنوع: الدخول بيكمل عادي */ }
   unlockAdmin();
 });
 
@@ -799,11 +799,14 @@ function unlockAdmin(){
 }
 
 // لو الأدمن مسجّل دخول بالفعل من قبل (نفس المتصفح) وأدخل الـ PIN من قبل في نفس الجلسة، ادخل مباشرة
+function readAdminPinFlag(){
+  try{ return sessionStorage.getItem("sarmad_admin_pin_ok"); }catch(e){ return null; }
+}
 let alreadyChecked = false;
 onAuthStateChanged(auth, (user) => {
   if (alreadyChecked) return; alreadyChecked = true;
   if (user && (user.email||"").toLowerCase() === APP.adminEmail.toLowerCase() &&
-      sessionStorage.getItem("sarmad_admin_pin_ok") === "1"){
+      readAdminPinFlag() === "1"){
     unlockAdmin();
   }
 });
